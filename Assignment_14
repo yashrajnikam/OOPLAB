@@ -1,0 +1,124 @@
+#include <fstream>
+#include <iostream>
+#include <string>
+using namespace std;
+
+string readNonEmptyLine(const string& prompt) {
+    string input;
+    while (true) {
+        cout << prompt;
+        if (!getline(cin, input)) {
+            return "";
+        }
+
+        // Trim leading and trailing spaces/tabs
+        size_t start = input.find_first_not_of(" \t\r\n");
+        if (start == string::npos) {
+            cout << "Input cannot be empty. Please try again.\n";
+            continue;
+        }
+        size_t end = input.find_last_not_of(" \t\r\n");
+        return input.substr(start, end - start + 1);
+    }
+}
+
+void addEmployee() {
+    string id = readNonEmptyLine("Enter employee ID: ");
+    if (id.empty()) return;
+
+    string name = readNonEmptyLine("Enter full name: ");
+    if (name.empty()) return;
+
+    string department = readNonEmptyLine("Enter department: ");
+    if (department.empty()) return;
+
+    string designation = readNonEmptyLine("Enter designation: ");
+    if (designation.empty()) return;
+
+    ofstream file("employee_details.txt", ios::app);
+    if (!file.is_open()) {
+        cout << "Could not open the file for writing.\n";
+        return;
+    }
+
+    file << id << " | " << name << " | "
+         << department << " | " << designation << '\n';
+
+    if (!file) {
+        cout << "Could not write the record to the file.\n";
+        file.close();
+        return;
+    }
+
+    file.close();
+    if (file.fail()) {
+        cout << "Error occurred while closing the file.\n";
+        return;
+    }
+
+    cout << "Employee record saved.\n";
+}
+
+void displayEmployees() {
+    ifstream file("employee_details.txt");
+    if (!file.is_open()) {
+        cout << "Could not open the employee file. Add a record first.\n";
+        return;
+    }
+
+    string line;
+    bool hasRecords = false;
+
+    cout << "\nID | Name | Department | Designation\n";
+    cout << "----------------------------------------\n";
+
+    while (getline(file, line)) {
+        if (!line.empty()) {
+            cout << line << '\n';
+            hasRecords = true;
+        }
+    }
+
+    if (!hasRecords) {
+        cout << "No employee records found.\n";
+    }
+
+    file.close();
+}
+
+int main() {
+    string choice;
+
+    while (true) {
+        cout << "\n1. Add employee\n"
+             << "2. Display employees\n"
+             << "3. Exit\n"
+             << "Enter your choice: ";
+
+        if (!getline(cin, choice)) {
+            break;
+        }
+
+        // Trim whitespace around menu choice
+        size_t start = choice.find_first_not_of(" \t\r\n");
+        if (start != string::npos) {
+            size_t end = choice.find_last_not_of(" \t\r\n");
+            choice = choice.substr(start, end - start + 1);
+        } else {
+            choice.clear();
+        }
+
+        if (choice == "3") {
+            cout << "Exiting program.\n";
+            break;
+        } else if (choice == "1") {
+            addEmployee();
+        } else if (choice == "2") {
+            displayEmployees();
+        } else {
+            cout << "Please enter 1, 2, or 3.\n";
+        }
+    }
+
+    return 0;
+}
